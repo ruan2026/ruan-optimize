@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS OPTIMIZER v2.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #07090f;
+  --panel: #0c0f1a;
+  --border: #1a2040;
+  --accent: #4f8fff;
+  --accent2: #00e5ff;
+  --green: #00ff88;
+  --red: #ff4466;
+  --yellow: #ffcc00;
+  --orange: #ff8c00;
+  --text: #c8d6f0;
+  --text-dim: #4a5878;
+  --glow: rgba(79,143,255,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated grid background */
+body::before {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(79,143,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,143,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content:'';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 20% 20%, rgba(79,143,255,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 80%, rgba(0,229,255,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper {
+  position: relative;
+  z-index: 10;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+header::after {
+  content:'';
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 200px; height: 1px;
+  background: linear-gradient(to right, var(--accent), transparent);
+}
+
+.logo-block { display: flex; align-items: center; gap: 16px; }
+.logo-icon {
+  width: 48px; height: 48px;
+  border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  position: relative;
+  box-shadow: 0 0 20px rgba(79,143,255,0.3);
+}
+.logo-icon::before {
+  content:'';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(79,143,255,0.3);
+}
+
+.logo-text { font-family: 'Orbitron', monospace; font-weight: 900; }
+.logo-title { font-size: 22px; letter-spacing: 4px; color: #fff; }
+.logo-title span { color: var(--accent2); }
+.logo-sub { font-size: 10px; letter-spacing: 3px; color: var(--text-dim); margin-top: 2px; }
+
+.header-right { text-align: right; }
+.version-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.compat-badges { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.badge.active { border-color: var(--accent); color: var(--accent); }
+
+/* HOW TO USE */
+.howto {
+  background: linear-gradient(135deg, rgba(79,143,255,0.06), rgba(0,229,255,0.03));
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.howto-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.howto h3 { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--accent2); margin-bottom: 6px; }
+.howto p { font-size: 13px; color: var(--text); line-height: 1.6; }
+.howto code {
+  font-family: 'Share Tech Mono', monospace;
+  background: rgba(79,143,255,0.1);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  font-size: 12px;
+  color: var(--accent2);
+}
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sec-title::after {
+  content:'';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* CARDS GRID */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+  cursor: default;
+}
+.card::before {
+  content:'';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-color, var(--accent));
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+.card:hover {
+  border-color: var(--card-color, var(--accent));
+  box-shadow: 0 0 24px rgba(79,143,255,0.1), inset 0 0 30px rgba(79,143,255,0.03);
+  transform: translateY(-2px);
+}
+.card:hover::before { opacity: 1; }
+
+.card-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--card-color, var(--accent));
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+.card-icon { font-size: 26px; margin-bottom: 10px; }
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  font-size: 10px;
+  padding: 3px 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.tag.hi { border-color: var(--card-color, var(--accent)); color: var(--card-color, var(--accent)); }
+
+/* COMMAND BOX */
+.cmd-option {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  color: var(--accent2);
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cmd-option .prompt { color: var(--text-dim); }
+
+/* FULL OPTION CARD */
+.card-full {
+  background: linear-gradient(135deg, rgba(79,143,255,0.08), rgba(0,229,255,0.04));
+  border: 1px solid var(--accent);
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 0 40px rgba(79,143,255,0.1);
+}
+.card-full .card-icon { font-size: 36px; }
+.card-full .card-title { font-size: 20px; color: var(--accent2); }
+.card-full .card-desc { font-size: 14px; color: var(--text); }
+.card-full .card-right { margin-left: auto; text-align: right; }
+.big-cmd {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: var(--green);
+  letter-spacing: 4px;
+  background: rgba(0,255,136,0.06);
+  border: 1px solid rgba(0,255,136,0.2);
+  padding: 10px 20px;
+  text-shadow: 0 0 12px rgba(0,255,136,0.4);
+}
+
+/* TIPS */
+.tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.tip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.tip-icon { font-size: 18px; flex-shrink: 0; }
+.tip-text { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.tip-text strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 13px; }
+
+/* WARNING */
+.warning-bar {
+  background: rgba(255,204,0,0.05);
+  border: 1px solid rgba(255,204,0,0.2);
+  border-left: 3px solid var(--yellow);
+  padding: 12px 18px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+/* Animated dot */
+@keyframes blink { 50% { opacity: 0; } }
+.dot { animation: blink 1.4s infinite; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="logo-block">
+      <div class="logo-icon" style="font-family:'Orbitron',monospace;font-size:11px;font-weight:900;letter-spacing:1px;color:var(--accent)">RUN</div>
+      <div class="logo-text">
+        <div class="logo-title">RUAN<span>_</span>OPTIMIZE</div>
+        <div class="logo-sub">WINDOWS OPTIMIZER v2.0</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="version-tag">BUILD 20260506 <span class="dot">●</span></div>
+      <div class="compat-badges">
+        <div class="badge">WIN 7</div>
+        <div class="badge">WIN 8</div>
+        <div class="badge active">WIN 10</div>
+        <div class="badge active">WIN 11</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="howto">
+    <div class="howto-icon">📋</div>
+    <div>
+      <h3>COMO USAR O SCRIPT</h3>
+      <p>
+        Baixe o arquivo <code>NEXUS_Otimizador.bat</code> → Clique com o botão direito →
+        <code>Executar como Administrador</code> → Escolha uma opção no menu.
+        Para otimização completa, escolha a opção <code>[10] EXECUTAR TUDO</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="warning-bar">
+    ⚠️&nbsp; <strong>IMPORTANTE:</strong>&nbsp; Execute sempre como Administrador. Crie um ponto de restauração antes (Painel de Controle → Proteção do Sistema → Criar) caso queira reverter alterações.
+  </div>
+
+  <div class="sec-title">// MÓDULOS DISPONÍVEIS</div>
+
+  <div class="cards-grid">
+
+    <!-- Card 1 -->
+    <div class="card" style="--card-color:#00ff88">
+      <div class="card-num">MÓDULO 01</div>
+      <div class="card-icon">🧹</div>
+      <div class="card-title">Limpeza Completa</div>
+      <div class="card-desc">Remove arquivos temporários, cache, lixeira, miniaturas, logs de crash, prefetch e cache do Windows Update.</div>
+      <div class="card-actions">
+        <span class="tag hi">%TEMP%</span>
+        <span class="tag hi">C:\Windows\Temp</span>
+        <span class="tag hi">Prefetch</span>
+        <span class="tag hi">Lixeira</span>
+        <span class="tag">WU Cache</span>
+        <span class="tag">Logs</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [1]</div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card" style="--card-color:#4f8fff">
+      <div class="card-num">MÓDULO 02</div>
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Otimização de Desempenho</div>
+      <div class="card-desc">Ativa plano de energia máximo, desativa efeitos visuais, transparência, SysMain, indexação e reduz timeout de shutdown.</div>
+      <div class="card-actions">
+        <span class="tag hi">Alto Desempenho</span>
+        <span class="tag hi">SysMain OFF</span>
+        <span class="tag hi">WSearch OFF</span>
+        <span class="tag">Reg tweaks</span>
+        <span class="tag">Hibernação</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [2]</div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card" style="--card-color:#ff8c00">
+      <div class="card-num">MÓDULO 03</div>
+      <div class="card-icon">🔧</div>
+      <div class="card-title">Serviços Desnecessários</div>
+      <div class="card-desc">Desativa telemetria, Cortana, serviços Xbox, Fax, Localização, Registro Remoto e sugestões do sistema.</div>
+      <div class="card-actions">
+        <span class="tag hi">DiagTrack</span>
+        <span class="tag hi">Xbox OFF</span>
+        <span class="tag hi">Cortana OFF</span>
+        <span class="tag">RemoteReg</span>
+        <span class="tag">Fax</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [3]</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card" style="--card-color:#00e5ff">
+      <div class="card-num">MÓDULO 04</div>
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Windows Update</div>
+      <div class="card-desc">Inicia os serviços de atualização e abre o painel do Windows Update para verificar e instalar atualizações pendentes.</div>
+      <div class="card-actions">
+        <span class="tag hi">wuauserv</span>
+        <span class="tag hi">BITS</span>
+        <span class="tag">ms-settings:windowsupdate</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [4]</div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card" style="--card-color:#b06fff">
+      <div class="card-num">MÓDULO 05</div>
+      <div class="card-icon">📦</div>
+      <div class="card-title">Atualizar Aplicativos</div>
+      <div class="card-desc">Usa o winget (gerenciador nativo do Windows 10/11) para listar e atualizar todos os apps instalados automaticamente.</div>
+      <div class="card-actions">
+        <span class="tag hi">winget upgrade --all</span>
+        <span class="tag">Win 10+</span>
+        <span class="tag">Win 11</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [5]</div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="card" style="--card-color:#ff4466">
+      <div class="card-num">MÓDULO 06</div>
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Reparar Sistema</div>
+      <div class="card-desc">Executa SFC (verifica e repara arquivos corrompidos), DISM (restaura imagem do Windows) e agenda CHKDSK no próximo boot.</div>
+      <div class="card-actions">
+        <span class="tag hi">sfc /scannow</span>
+        <span class="tag hi">DISM /RestoreHealth</span>
+        <span class="tag">chkdsk /f /r</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [6]</div>
+    </div>
+
+    <!-- Card 7 -->
+    <div class="card" style="--card-color:#00ff88">
+      <div class="card-num">MÓDULO 07</div>
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Otimizar Rede</div>
+      <div class="card-desc">Configura DNS Cloudflare (1.1.1.1), desativa Nagle Algorithm para menor latência, otimiza TCP/IP e libera 100% da banda.</div>
+      <div class="card-actions">
+        <span class="tag hi">DNS 1.1.1.1</span>
+        <span class="tag hi">TCP/IP tuning</span>
+        <span class="tag">QoS 100%</span>
+        <span class="tag">Latência ↓</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [7]</div>
+    </div>
+
+    <!-- Card 8 -->
+    <div class="card" style="--card-color:#4f8fff">
+      <div class="card-num">MÓDULO 08</div>
+      <div class="card-icon">🔌</div>
+      <div class="card-title">Limpar DNS e Winsock</div>
+      <div class="card-desc">Flush de DNS, reset de Winsock, reset do TCP/IP, renovação de IP. Resolve problemas de conexão e lentidão na rede.</div>
+      <div class="card-actions">
+        <span class="tag hi">ipconfig /flushdns</span>
+        <span class="tag hi">winsock reset</span>
+        <span class="tag">ip reset</span>
+        <span class="tag">renew IP</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [8]</div>
+    </div>
+
+    <!-- Card 9 -->
+    <div class="card" style="--card-color:#ffcc00">
+      <div class="card-num">MÓDULO 09</div>
+      <div class="card-icon">💾</div>
+      <div class="card-title">Otimizar Disco</div>
+      <div class="card-desc">Detecta SSD ou HDD automaticamente. SSD: executa TRIM. HDD: executa Desfragmentação completa com relatório visual.</div>
+      <div class="card-actions">
+        <span class="tag hi">Auto SSD/HDD</span>
+        <span class="tag hi">TRIM</span>
+        <span class="tag">Defrag</span>
+        <span class="tag">Todos volumes</span>
+      </div>
+      <div class="cmd-option"><span class="prompt">menu &gt;</span> OPÇÃO [9]</div>
+    </div>
+
+    <!-- Card FULL -->
+    <div class="card card-full" style="--card-color:#00e5ff">
+      <div class="card-icon">🚀</div>
+      <div>
+        <div class="card-num">MÓDULO 10 — RECOMENDADO</div>
+        <div class="card-title">OTIMIZAÇÃO TOTAL DO SISTEMA</div>
+        <div class="card-desc">Executa todos os 9 módulos em sequência: limpeza, desempenho, serviços, rede, disco, reparo e atualizações. Ao final, oferece reiniciar o PC automaticamente.</div>
+        <div class="card-actions" style="margin-top:10px">
+          <span class="tag hi">Todos os módulos</span>
+          <span class="tag hi">Win 7 → 11</span>
+          <span class="tag">Reinício automático</span>
+        </div>
+      </div>
+      <div class="card-right">
+        <div class="big-cmd">[10]</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:8px;font-family:'Share Tech Mono';letter-spacing:1px">EXECUTAR TUDO</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec-title">// DICAS IMPORTANTES</div>
+
+  <div class="tips">
+    <div class="tip">
+      <div class="tip-icon">🔐</div>
+      <div class="tip-text"><strong>Administrador obrigatório</strong>Clique direito no .bat → "Executar como administrador". Sem isso, nada funciona.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">💾</div>
+      <div class="tip-text"><strong>Crie um ponto de restauração</strong>Painel de Controle → Sistema → Proteção do Sistema → Criar. Segurança antes de tudo.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">🔄</div>
+      <div class="tip-text"><strong>Reinicie após otimizar</strong>Muitas alterações só têm efeito completo após reiniciar o computador.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">📦</div>
+      <div class="tip-text"><strong>Winget (módulo 5)</strong>Requer Windows 10 1709+ ou Windows 11. Instale o "App Installer" na Microsoft Store se não funcionar.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">🕐</div>
+      <div class="tip-text"><strong>SFC e DISM são lentos</strong>O módulo 6 pode levar 10-20 minutos. Não feche a janela durante a execução.</div>
+    </div>
+    <div class="tip">
+      <div class="tip-icon">🌐</div>
+      <div class="tip-text"><strong>Rede: reinicie após</strong>As alterações de DNS e Winsock precisam de reinicialização para funcionar completamente.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>NEXUS_OPT v2.0 // Windows 7 → 11 // Script .BAT nativo</span>
+    <span id="clock">--:--:--</span>
+  </footer>
+
+</div>
+
+<script>
+function tick() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('pt-BR', {hour12:false});
+}
+setInterval(tick, 1000);
+tick();
+</script>
+</body>
+</html>
